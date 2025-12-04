@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Twenty CRM Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Twenty CRM Settings</h1>
+
+    <form id="settings-form">
+      <div class="form-group">
+        <label for="api-url">API URL</label>
+        <input type="url" id="api-url" placeholder="https://api.twenty.com/rest" required>
+        <p class="help-text">The base URL for your Twenty CRM API (default: https://api.twenty.com/rest)</p>
+      </div>
+
+      <div class="form-group">
+        <label for="api-key">API Key</label>
+        <div class="input-with-toggle">
+          <input type="password" id="api-key" placeholder="Enter your API key" required>
+          <button type="button" id="toggle-key" class="toggle-btn" title="Show/Hide API Key">
+            <span class="eye-icon">&#128065;</span>
+          </button>
+        </div>
+        <p class="help-text">Generate an API key in Twenty: Settings &rarr; Developers &rarr; API Keys</p>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" id="save-btn" class="btn btn-primary">Save Settings</button>
+        <button type="button" id="test-btn" class="btn btn-secondary">Test Connection</button>
+      </div>
+    </form>
+
+    <div id="status" class="status hidden"></div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "twenty-linkedin-extension",
+  "version": "1.0.0",
+  "description": "Firefox extension to capture leads from LinkedIn for Twenty CRM",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:extension": "web-ext lint",
+    "validate:manifest": "node scripts/validate-manifest.js",
+    "build": "web-ext build --overwrite-dest",
+    "start": "web-ext run --firefox=firefoxdeveloperedition",
+    "start:firefox": "web-ext run"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "eslint-plugin-no-unsanitized": "^4.0.2",
+    "web-ext": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/martinschulze/twenty-linkedin"
+  },
+  "author": "Martin Schulze",
+  "license": "AGPL-3.0"
+}

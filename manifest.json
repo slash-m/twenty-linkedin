@@ -1,0 +1,52 @@
+{
+  "manifest_version": 2,
+  "name": "Twenty CRM - LinkedIn Lead Capture",
+  "version": "1.0.0",
+  "description": "Capture leads from LinkedIn profiles and add them to Twenty CRM",
+  "author": "Martin Schulze",
+  "homepage_url": "https://github.com/martinschulze/twenty-linkedin",
+
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "*://media.licdn.com/*"
+  ],
+
+  "browser_action": {
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    },
+    "default_title": "Twenty CRM - Capture Lead",
+    "default_popup": "popup/popup.html"
+  },
+
+  "options_ui": {
+    "page": "options/options.html",
+    "browser_style": true
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["*://www.linkedin.com/in/*"],
+      "js": ["content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "background": {
+    "scripts": ["background/background.js"]
+  },
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "twenty-linkedin@martinschulze.dev",
+      "strict_min_version": "91.0"
+    }
+  }
+}
