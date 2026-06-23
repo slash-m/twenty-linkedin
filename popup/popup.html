@@ -1,84 +1,164 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-  <meta charset="utf-8">
-  <title>Twenty CRM - Capture Lead</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <div class="container">
-    <header class="header">
-      <h1>Twenty CRM</h1>
-      <button id="settings-btn" class="icon-btn" title="Settings">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
-    </header>
+  <head>
+    <meta charset="utf-8" />
+    <title>Twenty CRM - Capture Lead</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1>Twenty CRM</h1>
+        <button id="settings-btn" class="icon-btn" title="Settings">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="3"></circle>
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+            ></path>
+          </svg>
+        </button>
+      </header>
 
-    <!-- Not on LinkedIn page message -->
-    <div id="not-linkedin" class="message-box hidden">
-      <p>Navigate to a LinkedIn profile page to capture a lead.</p>
-      <a href="https://www.linkedin.com" target="_blank" class="btn btn-secondary">Go to LinkedIn</a>
-    </div>
-
-    <!-- No API key configured message -->
-    <div id="no-api-key" class="message-box hidden">
-      <p>Please configure your API key to use this extension.</p>
-      <button id="configure-btn" class="btn btn-primary">Configure API Key</button>
-    </div>
-
-    <!-- Profile form -->
-    <form id="profile-form" class="hidden">
-      <div class="profile-header">
-        <div id="avatar-container" class="avatar">
-          <span class="avatar-placeholder">?</span>
-        </div>
-        <div class="profile-info">
-          <div class="name-inputs">
-            <input type="text" id="first-name" placeholder="First name" required>
-            <input type="text" id="last-name" placeholder="Last name">
-          </div>
-        </div>
+      <!-- Not on LinkedIn page message -->
+      <div id="not-linkedin" class="message-box hidden">
+        <p>Navigate to a LinkedIn profile or company page to capture a lead.</p>
+        <a
+          href="https://www.linkedin.com"
+          target="_blank"
+          class="btn btn-secondary"
+          >Go to LinkedIn</a
+        >
       </div>
 
-      <div class="form-group">
-        <label for="job-title">Job Title</label>
-        <input type="text" id="job-title" placeholder="e.g. Software Engineer">
-      </div>
-
-      <div class="form-group">
-        <label for="company">Company</label>
-        <input type="text" id="company" placeholder="e.g. Acme Corp">
-      </div>
-
-      <div class="form-group">
-        <label for="city">City</label>
-        <input type="text" id="city" placeholder="e.g. San Francisco">
-      </div>
-
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input type="email" id="email" placeholder="e.g. name@company.com">
-      </div>
-
-      <div class="form-group">
-        <label for="linkedin-url">LinkedIn URL</label>
-        <input type="url" id="linkedin-url" readonly>
-      </div>
-
-      <div class="button-group">
-        <button type="submit" id="save-btn" class="btn btn-primary btn-full">
-          Add to Twenty CRM
+      <!-- No API key configured message -->
+      <div id="no-api-key" class="message-box hidden">
+        <p>Please configure your API key to use this extension.</p>
+        <button id="configure-btn" class="btn btn-primary">
+          Configure API Key
         </button>
       </div>
-    </form>
 
-    <!-- Status messages -->
-    <div id="status" class="status hidden"></div>
-  </div>
+      <!-- Profile form -->
+      <form id="profile-form" class="hidden">
+        <div class="profile-header">
+          <div id="avatar-container" class="avatar">
+            <span class="avatar-placeholder">?</span>
+          </div>
+          <div class="profile-info">
+            <div class="name-inputs">
+              <input
+                type="text"
+                id="first-name"
+                placeholder="First name"
+                required
+              />
+              <input type="text" id="last-name" placeholder="Last name" />
+            </div>
+          </div>
+        </div>
 
-  <script src="popup.js"></script>
-</body>
+        <div class="form-group">
+          <label for="job-title">Job Title</label>
+          <input
+            type="text"
+            id="job-title"
+            placeholder="e.g. Software Engineer"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="company">Company</label>
+          <input type="text" id="company" placeholder="e.g. Acme Corp" />
+        </div>
+
+        <div class="form-group">
+          <label for="city">City</label>
+          <input type="text" id="city" placeholder="e.g. San Francisco" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="e.g. name@company.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="linkedin-url">LinkedIn URL</label>
+          <input type="url" id="linkedin-url" readonly />
+        </div>
+
+        <div class="button-group">
+          <button type="submit" id="save-btn" class="btn btn-primary btn-full">
+            Add to Twenty CRM
+          </button>
+        </div>
+      </form>
+
+      <!-- Status messages -->
+      <div id="status" class="status hidden"></div>
+
+      <!-- Company form -->
+      <form id="company-form" class="hidden">
+        <div class="profile-header">
+          <div id="company-logo-container" class="avatar">
+            <span class="avatar-placeholder">?</span>
+          </div>
+          <div class="profile-info">
+            <input
+              type="text"
+              id="company-name"
+              placeholder="Company name"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="industry">Industry</label>
+          <input
+            type="text"
+            id="industry"
+            placeholder="e.g. Pharmaceutical Manufacturing"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="company-city">City</label>
+          <input
+            type="text"
+            id="company-city"
+            placeholder="e.g. Florham Park"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="employees">Employees</label>
+          <input type="text" id="employees" placeholder="e.g. 501-1K" />
+        </div>
+
+        <div class="form-group">
+          <label for="company-linkedin-url">LinkedIn URL</label>
+          <input type="url" id="company-linkedin-url" readonly />
+        </div>
+
+        <div class="button-group">
+          <button
+            type="submit"
+            id="company-save-btn"
+            class="btn btn-primary btn-full"
+          >
+            Add to Twenty CRM
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
 </html>

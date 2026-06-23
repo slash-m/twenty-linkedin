@@ -4,6 +4,7 @@
 const notLinkedInDiv = document.getElementById('not-linkedin');
 const noApiKeyDiv = document.getElementById('no-api-key');
 const profileForm = document.getElementById('profile-form');
+const companyForm = document.getElementById('company-form');
 const statusDiv = document.getElementById('status');
 
 const avatarContainer = document.getElementById('avatar-container');
@@ -18,6 +19,14 @@ const saveBtn = document.getElementById('save-btn');
 const settingsBtn = document.getElementById('settings-btn');
 const configureBtn = document.getElementById('configure-btn');
 
+const companyLogoContainer = document.getElementById('company-logo-container');
+const companyNameInput = document.getElementById('company-name');
+const industryInput = document.getElementById('industry');
+const companyCityInput = document.getElementById('company-city');
+const employeesInput = document.getElementById('employees');
+const companyLinkedinUrlInput = document.getElementById('company-linkedin-url');
+const companySaveBtn = document.getElementById('company-save-btn');
+
 // Track current profile data for potential future use
 let currentProfileData = null; // eslint-disable-line no-unused-vars
 
@@ -28,9 +37,9 @@ document.addEventListener('DOMContentLoaded', initialize);
 settingsBtn.addEventListener('click', openSettings);
 configureBtn?.addEventListener('click', openSettings);
 profileForm.addEventListener('submit', handleSubmit);
+companyForm.addEventListener('submit', handleCompanySubmit);
 
 async function initialize() {
-  // Check if API key is configured
   const settings = await browser.storage.local.get(['apiKey', 'apiUrl']);
 
   if (!settings.apiKey) {
@@ -38,39 +47,60 @@ async function initialize() {
     return;
   }
 
-  // Check if we're on a LinkedIn profile page
   const tabs = await browser.tabs.query({ active: true, currentWindow: true });
   const currentTab = tabs[0];
 
-  if (!currentTab || !currentTab.url || !isLinkedInProfilePage(currentTab.url)) {
+  if (!currentTab || !currentTab.url || !isLinkedInPage(currentTab.url)) {
     showNotLinkedIn();
     return;
   }
 
-  // Extract profile data from the page
-  await extractAndDisplayProfile(currentTab);
+  const pageType = getLinkedInPageType(currentTab.url);
+
+  if (pageType === 'company') {
+    await extractAndDisplayCompany(currentTab);
+  } else {
+    await extractAndDisplayProfile(currentTab);
+  }
 }
 
-function isLinkedInProfilePage(url) {
-  return url.match(/^https?:\/\/(www\.)?linkedin\.com\/in\//);
+function isLinkedInPage(url) {
+  return url.match(/^https?:\/\/(www\.)?linkedin\.com\/(in|company)\//);
+}
+
+function getLinkedInPageType(url) {
+  if (url.match(/^https?:\/\/(www\.)?linkedin\.com\/company\//)) {
+    return 'company';
+  }
+  return 'person';
 }
 
 function showNotLinkedIn() {
   notLinkedInDiv.classList.remove('hidden');
   noApiKeyDiv.classList.add('hidden');
   profileForm.classList.add('hidden');
+  companyForm.classList.add('hidden');
 }
 
 function showNoApiKey() {
   notLinkedInDiv.classList.add('hidden');
   noApiKeyDiv.classList.remove('hidden');
   profileForm.classList.add('hidden');
+  companyForm.classList.add('hidden');
 }
 
 function showProfileForm() {
   notLinkedInDiv.classList.add('hidden');
   noApiKeyDiv.classList.add('hidden');
   profileForm.classList.remove('hidden');
+  companyForm.classList.add('hidden');
+}
+
+function showCompanyForm() {
+  notLinkedInDiv.classList.add('hidden');
+  noApiKeyDiv.classList.add('hidden');
+  profileForm.classList.add('hidden');
+  companyForm.classList.remove('hidden');
 }
 
 async function extractAndDisplayProfile(tab) {
@@ -207,7 +237,6 @@ function buildPersonData() {
     }
   };
 
-  // Add optional fields only if they have values
   const jobTitle = jobTitleInput.value.trim();
   if (jobTitle) {
     data.jobTitle = jobTitle;
@@ -224,6 +253,140 @@ function buildPersonData() {
       primaryEmail: email,
       additionalEmails: []
     };
+  }
+
+  return data;
+}
+
+async function extractAndDisplayCompany(tab) {
+  try {
+    const response = await browser.tabs.sendMessage(tab.id, { action: 'extractCompany' });
+    if (response && response.name) {
+      populateCompanyForm(response);
+      showCompanyForm();
+      return;
+    }
+  } catch (error) {
+    console.error('Failed to extract company:', error);
+  }
+  try {
+    await browser.tabs.executeScript(tab.id, { file: '/content/content.js' });
+    const response = await browser.tabs.sendMessage(tab.id, { action: 'extractCompany' });
+    if (response) {
+      populateCompanyForm(response);
+    }
+    showCompanyForm();
+  } catch (injectError) {
+    console.error('Failed to inject content script:', injectError);
+    showStatus('Failed to extract company data. Please refresh the LinkedIn page.', 'error');
+  }
+}
+
+function populateCompanyForm(data) {
+  companyNameInput.value = data.name || '';
+  industryInput.value = data.industry || '';
+  companyCityInput.value = data.city || '';
+  employeesInput.value = data.employees || '';
+  companyLinkedinUrlInput.value = data.linkedinUrl || '';
+
+  const logoSrc = data.logoDataUrl || data.logoUrl;
+  companyLogoContainer.textContent = '';
+
+  if (logoSrc) {
+    const img = document.createElement('img');
+    img.src = logoSrc;
+    img.alt = 'Company logo';
+    img.onerror = () => {
+      companyLogoContainer.textContent = '';
+      const span = document.createElement('span');
+      span.className = 'avatar-placeholder';
+      span.textContent = (data.name || '?').charAt(0).toUpperCase();
+      companyLogoContainer.appendChild(span);
+    };
+    companyLogoContainer.appendChild(img);
+  } else {
+    const span = document.createElement('span');
+    span.className = 'avatar-placeholder';
+    span.textContent = (data.name || '?').charAt(0).toUpperCase();
+    companyLogoContainer.appendChild(span);
+  }
+}
+
+async function handleCompanySubmit(e) {
+  e.preventDefault();
+
+  const name = companyNameInput.value.trim();
+
+  if (!name) {
+    showStatus('Company name is required', 'error');
+    return;
+  }
+
+  companySaveBtn.disabled = true;
+  companySaveBtn.textContent = 'Adding...';
+  hideStatus();
+
+  try {
+    const settings = await browser.storage.local.get(['apiKey', 'apiUrl']);
+    const apiUrl = settings.apiUrl || 'https://api.twenty.com/rest';
+
+    const companyData = buildCompanyData();
+
+    const response = await fetch(`${apiUrl}/companies`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${settings.apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(companyData)
+    });
+
+    if (response.ok) {
+      await response.json();
+      showStatus('Company added to Twenty CRM!', 'success');
+      companySaveBtn.textContent = 'Added!';
+
+      setTimeout(() => {
+        companySaveBtn.textContent = 'Add to Twenty CRM';
+        companySaveBtn.disabled = false;
+      }, 2000);
+    } else {
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage = errorData.error?.message || errorData.message || response.statusText;
+      showStatus(`Failed: ${errorMessage}`, 'error');
+      companySaveBtn.textContent = 'Add to Twenty CRM';
+      companySaveBtn.disabled = false;
+    }
+  } catch (error) {
+    showStatus(`Error: ${error.message}`, 'error');
+    companySaveBtn.textContent = 'Add to Twenty CRM';
+    companySaveBtn.disabled = false;
+  }
+}
+
+function buildCompanyData() {
+  const data = {
+    name: companyNameInput.value.trim(),
+    linkedinLink: {
+      primaryLinkLabel: '',
+      primaryLinkUrl: companyLinkedinUrlInput.value.trim(),
+      secondaryLinks: []
+    }
+  };
+
+  const city = companyCityInput.value.trim();
+  if (city) {
+    data.address = {
+      addressCity: city
+    };
+  }
+
+  const employees = employeesInput.value.trim();
+  if (employees) {
+    const parsed = parseInt(employees.replace(/[^0-9]/g, ''), 10);
+    if (!isNaN(parsed)) {
+      data.employees = parsed;
+    }
   }
 
   return data;

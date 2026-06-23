@@ -45,10 +45,10 @@ async function handleCreatePerson(personData) {
   return response.json();
 }
 
-// Update badge when on LinkedIn profile page
+// Update badge when on LinkedIn profile or company page
 browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => { // eslint-disable-line no-unused-vars
   if (changeInfo.status === 'complete' && tab.url) {
-    if (tab.url.match(/^https?:\/\/(www\.)?linkedin\.com\/in\//)) {
+    if (tab.url.match(/^https?:\/\/(www\.)?linkedin\.com\/(in|company)\//)) {
       browser.browserAction.setBadgeText({ text: '+', tabId: tabId });
       browser.browserAction.setBadgeBackgroundColor({ color: '#4f46e5', tabId: tabId });
     } else {
@@ -61,7 +61,7 @@ browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => { // eslint-disab
 browser.tabs.onActivated.addListener(async (activeInfo) => {
   try {
     const tab = await browser.tabs.get(activeInfo.tabId);
-    if (tab.url && tab.url.match(/^https?:\/\/(www\.)?linkedin\.com\/in\//)) {
+    if (tab.url && tab.url.match(/^https?:\/\/(www\.)?linkedin\.com\/(in|company)\//)) {
       browser.browserAction.setBadgeText({ text: '+', tabId: activeInfo.tabId });
       browser.browserAction.setBadgeBackgroundColor({ color: '#4f46e5', tabId: activeInfo.tabId });
     } else {

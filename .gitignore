@@ -3,3 +3,4 @@ web-ext-artifacts/
 *.zip
 .DS_Store
 /api-docs/
+.playwright-mcp/

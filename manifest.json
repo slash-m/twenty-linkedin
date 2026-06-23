@@ -33,7 +33,7 @@
 
   "content_scripts": [
     {
-      "matches": ["*://www.linkedin.com/in/*"],
+      "matches": ["*://www.linkedin.com/in/*", "*://www.linkedin.com/company/*"],
       "js": ["content/content.js"],
       "run_at": "document_idle"
     }
